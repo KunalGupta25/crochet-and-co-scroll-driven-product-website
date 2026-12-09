@@ -2,7 +2,7 @@
 
 A cinematic, scroll-driven landing page for a handmade crochet studio. Instead of a traditional product grid, the website introduces bouquets, keychains, bag charms and amigurumi through an interactive editorial lookbook.
 
-[Explore the website](https://crochet-co-handmade-studio.sunlittoffee16.chatgpt.site) · [Commission a similar website](https://kunalgupta25.me/)
+[Explore the website](https://crochet-co.mexus.tech/) · [Commission a similar website](https://kunalgupta25.me/)
 
 ## Overview
 
@@ -83,3 +83,21 @@ Want a cinematic, scroll-driven website like this for your brand or business? Yo
 ## License
 
 The repository includes an [MIT License](LICENSE).
+
+## SEO and deployment notes
+
+The canonical website is https://crochet-co.mexus.tech/. The publish directory (`dist/`) contains `robots.txt`, `sitemap.xml`, `llms.txt` and a branded `404.html`. Homepage metadata includes Open Graph, X/Twitter cards and Organization, WebSite and WebPage JSON-LD. AI search crawlers are allowed; GPTBot is disallowed for training crawling.
+
+Configure the static web server to serve `404.html` with HTTP status 404 for missing paths. For example, within an existing Nginx server block whose root points to the published directory:
+
+```nginx
+error_page 404 /404.html;
+location / {
+    try_files $uri $uri/ =404;
+}
+location = /404.html {
+    internal;
+}
+```
+
+Merge this into the existing configuration rather than adding duplicate location blocks. Do not redirect missing URLs to the homepage or return HTTP 200 for missing paths. After deployment, confirm the homepage, robots.txt, sitemap.xml and llms.txt return 200 and a nonexistent URL returns 404.
