@@ -8,7 +8,7 @@ A cinematic, scroll-driven landing page for a handmade crochet studio. Instead o
 
 The project explores how motion, photography and typography can turn a simple product showcase into a brand storytelling experience. Visitors can discover collections, inspect individual pieces, save their favourites and contact the studio directly through Instagram.
 
-![The Garden Bouquet](dist/assets/studio/ribbon-bouquet.webp)
+
 
 ## Features
 
