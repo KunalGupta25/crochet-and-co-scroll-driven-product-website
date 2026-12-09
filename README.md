@@ -88,16 +88,34 @@ The repository includes an [MIT License](LICENSE).
 
 The canonical website is https://crochet-co.mexus.tech/. The publish directory (`dist/`) contains `robots.txt`, `sitemap.xml`, `llms.txt` and a branded `404.html`. Homepage metadata includes Open Graph, X/Twitter cards and Organization, WebSite and WebPage JSON-LD. AI search crawlers are allowed; GPTBot is disallowed for training crawling.
 
-Configure the static web server to serve `404.html` with HTTP status 404 for missing paths. For example, within an existing Nginx server block whose root points to the published directory:
+### Cloudflare Workers (Static Assets)
 
-```nginx
-error_page 404 /404.html;
-location / {
-    try_files $uri $uri/ =404;
-}
-location = /404.html {
-    internal;
-}
+The repository includes `wrangler.jsonc` with `assets.directory` set to `./dist` and `assets.not_found_handling` set to `404-page`. No Worker script, framework, Docker image or build step is required.
+
+From the repository root, deploy with:
+
+```bash
+npx wrangler deploy
 ```
 
-Merge this into the existing configuration rather than adding duplicate location blocks. Do not redirect missing URLs to the homepage or return HTTP 200 for missing paths. After deployment, confirm the homepage, robots.txt, sitemap.xml and llms.txt return 200 and a nonexistent URL returns 404.
+For an existing Worker, ensure the `name` in `wrangler.jsonc` matches the deployed Worker name. In Workers Builds, use the repository root, leave the build command empty and use `npx wrangler deploy` as the deploy command. Keep the existing custom domain configured in Cloudflare.
+
+### Cloudflare Pages
+
+Select the repository, choose no framework, leave the build command empty and set the build output directory to `dist`. Pages automatically serves the root `404.html` for missing paths.
+
+### GitHub Pages
+
+Publish the contents of `dist/` as the site root using a GitHub Actions Pages workflow or a dedicated publishing branch containing those files at its root. In Settings → Pages, select the corresponding publishing source. GitHub Pages automatically recognizes the root `404.html`.
+
+The current canonical URLs, sitemap and error page root-relative links assume deployment at the root of `https://crochet-co.mexus.tech/`. If moving to another primary domain or to a GitHub Pages project subpath, update those URLs and the error page links accordingly before publishing.
+
+### Verify deployment
+
+Confirm the homepage, robots.txt, sitemap.xml and llms.txt return HTTP 200. A nonexistent path must return HTTP 404 with the branded error page, not redirect to the homepage or return a soft 404.
+
+```bash
+curl -i https://crochet-co.mexus.tech/nonexistent-page
+```
+
+Other static hosts should be configured to serve the root `404.html` with status 404. Python's basic local HTTP server does not implement the custom error page fallback.
